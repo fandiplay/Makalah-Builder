@@ -149,21 +149,75 @@ body {
 /* tombol ikon bulat (naik / turun / hapus) */
 .icon-btn { flex: none; width: 44px; min-width: 44px; padding: 0; border-radius: 50%; letter-spacing: 0; font-size: 16px; }
 
-/* ---------- editor appbar ---------- */
-.editor-appbar-inner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); padding-block: var(--sp-2); }
-.editor-back  { order: 1; }
-.editor-meta  { order: 2; min-width: 0; flex: 1 1 0; }
-.editor-print { order: 3; }
-.tpl-pick     { order: 4; flex: 1 1 100%; width: 100%; }
+/* ---------- editor appbar (mobile-first) ----------
+   HP/tablet kecil (< 900px): header ringkas di atas (kembali | judul+status | pengaturan,
+   lalu pilih template), tombol aksi (Mulai AI / DOCX / PDF) menjadi bottom dock
+   yang mudah dijangkau jempol. Layar lebar (>= 900px): satu baris di header. */
+:root { --dock-h: 72px; }
+
+#viewEditor .appbar {
+  position: static;
+  /* backdrop-filter pada ancestor membuat `position: fixed` dock ikut terkurung header */
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: var(--bg);
+}
+.editor-appbar-inner {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-areas: "back meta gear" "tpl tpl tpl";
+  align-items: center; gap: var(--sp-2) var(--sp-3);
+  padding-block: var(--sp-2);
+}
+.editor-back { grid-area: back; width: 44px; min-width: 44px; padding: 0; border-radius: 50%; letter-spacing: 0; }
+.editor-back .btn-label { display: none; }
+.editor-meta { grid-area: meta; min-width: 0; }
+.tpl-pick { grid-area: tpl; width: 100%; }
+.ai-settings-edit { grid-area: gear; justify-self: end; }
 .editor-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .editor-status { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-#viewEditor .appbar { position: static; }
-@media (min-width: 641px) {
-  #viewEditor .appbar { position: sticky; }
-  .editor-appbar-inner { flex-wrap: nowrap; min-height: var(--appbar-h); }
-  .tpl-pick { order: 3; flex: none; width: auto; }
-  .editor-print { order: 4; }
+/* bottom dock */
+.editor-actions {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2);
+  padding: var(--sp-2) max(var(--sp-3), env(safe-area-inset-right, 0px)) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px)) max(var(--sp-3), env(safe-area-inset-left, 0px));
+  background: rgba(18, 18, 18, .96);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+}
+.editor-actions > * {
+  flex-direction: column; gap: 3px; width: 100%; min-width: 0; min-height: 56px;
+  padding: 6px 4px; border-radius: var(--radius-lg);
+  font-size: 11px; letter-spacing: .5px; line-height: 1.1;
+}
+.editor-actions > * i { font-size: 18px; }
+.editor-actions .btn-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ai-start-edit { order: -1; }
+/* di dock hanya PDF yang solid hijau; Mulai AI tonal supaya aksi utama tidak bersaing */
+.editor-actions > .ai-start-edit { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+
+@media (min-width: 900px) {
+  .editor-actions > .ai-start-edit { background: var(--primary); color: var(--on-primary); }
+  #viewEditor .appbar {
+    position: sticky;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background: rgba(18, 18, 18, .92);
+  }
+  .editor-appbar-inner { display: flex; flex-wrap: nowrap; min-height: var(--appbar-h); }
+  .editor-back { order: 1; width: auto; min-width: 0; padding: 10px 20px; border-radius: 9999px; letter-spacing: 1.4px; }
+  .editor-back .btn-label { display: inline; }
+  .editor-meta { order: 2; flex: 1 1 0; }
+  .tpl-pick { order: 3; width: auto; min-width: 11rem; flex: none; }
+  .editor-actions {
+    order: 4; position: static; display: flex; flex: none; gap: var(--sp-2);
+    padding: 0; background: none; border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .editor-actions > * { flex-direction: row; gap: 6px; width: auto; min-height: 44px; padding: 10px 18px; border-radius: 9999px; font-size: 13px; letter-spacing: 1.4px; }
+  .editor-actions > * i { font-size: inherit; }
+  .editor-actions .btn-label { display: inline; }
+  .ai-start-edit { order: 0; }
+  .ai-settings-edit { order: 5; justify-self: auto; }
 }
 
 /* ---------- tabbar ---------- */
@@ -174,7 +228,7 @@ body {
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
-@media (min-width: 641px) { .tabbar { top: var(--appbar-h); padding-top: 0; } }
+@media (min-width: 900px) { .tabbar { top: var(--appbar-h); padding-top: 0; } }
 .tabbar-inner { display: flex; gap: var(--sp-2); padding-block: var(--sp-2); }
 .tab {
   flex: 1 1 0; min-height: 44px; padding: 0 var(--sp-4);
@@ -183,12 +237,13 @@ body {
   background: var(--surface-2); color: var(--text-muted);
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-@media (min-width: 641px) { .tab { flex: none; } }
+@media (min-width: 900px) { .tab { flex: none; } }
 @media (hover: hover) { .tab:hover { color: var(--text); background: var(--surface-3); } }
 .tab[aria-selected="true"] { background: var(--primary); color: var(--on-primary); }
 
 /* ---------- editor grid ---------- */
-.editor-main { display: grid; gap: var(--sp-5); padding-block: var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px)); }
+.editor-main { display: grid; gap: var(--sp-5); padding-block: var(--sp-4) calc(var(--dock-h) + var(--sp-4) + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 900px) { .editor-main { padding-block: var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px)); } }
 @media (min-width: 1024px) { .editor-main { grid-template-columns: minmax(22rem, 26rem) 1fr; align-items: start; } }
 
 .form-pane { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -197,11 +252,11 @@ body {
 .paper-pane { min-width: 0; }
 
 /* ---------- accordion ---------- */
-details.sec { background: var(--surface); border-radius: var(--radius-md); overflow: hidden; }
+details.sec { background: var(--surface); border-radius: var(--radius-md); overflow: hidden; scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px)); }
 details.sec > summary {
   min-height: 56px; display: flex; align-items: center; gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-4); cursor: pointer; list-style: none;
-  font-size: 16px; font-weight: 700;
+  font-size: 16px; font-weight: 700; min-width: 0; overflow-wrap: anywhere;
 }
 details.sec > summary::-webkit-details-marker { display: none; }
 details.sec > summary::before {
@@ -267,10 +322,20 @@ input[type="range"] { min-height: 44px; accent-color: var(--primary); }
 .logo-row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 
 /* ---------- checklist ---------- */
-.checklist { padding: var(--sp-4); font-size: 14px; }
-.checklist-title { margin: 0; font-weight: 700; }
-.checklist ul { list-style: none; padding: 0; margin: var(--sp-2) 0 0; }
-.checklist li + li { margin-top: var(--sp-1); }
+.checklist { padding: 0 var(--sp-4); font-size: 14px; }
+.checklist-title { margin: 0; padding-block: var(--sp-3); font-weight: 700; }
+.checklist-details > summary {
+  min-height: 48px; display: flex; align-items: center; gap: var(--sp-3);
+  list-style: none; cursor: pointer; font-weight: 700;
+}
+.checklist-details > summary::-webkit-details-marker { display: none; }
+.checklist-details > summary::before {
+  content: ""; width: 8px; height: 8px; flex: none;
+  border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted);
+  transform: rotate(-45deg); transition: transform var(--dur) var(--ease);
+}
+.checklist-details[open] > summary::before { transform: rotate(45deg); }
+.checklist ul { list-style: none; padding: 0 0 var(--sp-3); margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: var(--sp-1); }
 .checklist button {
   text-align: left; width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-3);
   background: none; border: 0; border-radius: var(--radius-sm); padding: var(--sp-1) 6px;
@@ -303,6 +368,10 @@ input[type="range"] { min-height: 44px; accent-color: var(--primary); }
   border-radius: 9999px; background: #ffffff; color: #000000;
   font-size: 14px; font-weight: 700; text-align: center; box-shadow: var(--shadow-lg);
 }
+/* di editor (HP) toast naik di atas bottom dock */
+@media (max-width: 899.98px) {
+  body:has(#viewEditor:not(.is-hidden)) .toast { bottom: calc(var(--dock-h) + var(--sp-3) + env(safe-area-inset-bottom, 0px)); }
+}
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
@@ -320,9 +389,7 @@ input[type="range"] { min-height: 44px; accent-color: var(--primary); }
 .ai-settings-dash { align-self: flex-start; margin-top: var(--sp-3); }
 
 
-/* Satu tombol AI utama di header editor. Tidak ada tombol AI per bagian. */
-.ai-start-edit { order: 3; }
-.ai-settings-edit { order: 5; }
+/* Tombol AI utama ada di bottom dock editor (lihat blok "editor appbar"). */
 .ai-project-prompt {
   min-height: 150px;
   border-radius: var(--radius-md) !important;
@@ -446,74 +513,6 @@ input[type="range"] { min-height: 44px; accent-color: var(--primary); }
 #form { gap: 6px; }
 .form-pane { gap: 8px; }
 
-
-/* ========== FIX toolbar HP (tidak dempet) + logo picker ========== */
-.editor-appbar-inner {
-  display: grid !important;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    "back meta gear"
-    "actions actions actions"
-    "tpl tpl tpl";
-  gap: 8px;
-  align-items: center;
-  padding: 10px 0;
-}
-.editor-back { grid-area: back; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; }
-.editor-back .btn-label { display: none; }
-.editor-meta { grid-area: meta; min-width: 0; }
-.editor-meta .editor-title { display: none; } /* hemat ruang di HP; status tetap */
-.ai-settings-edit {
-  grid-area: gear;
-  width: 44px !important; min-width: 44px !important; height: 44px !important;
-  padding: 0 !important; border-radius: 50% !important;
-  justify-self: end;
-}
-.editor-actions {
-  grid-area: actions;
-  display: grid !important;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-  flex: none !important;
-}
-.editor-actions > * {
-  flex: none !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 44px;
-  padding: 10px 8px !important;
-  font-size: 12px !important;
-  letter-spacing: 0.6px !important;
-  justify-content: center;
-}
-.editor-actions .btn-label { display: inline; }
-.tpl-pick {
-  grid-area: tpl;
-  width: 100% !important;
-  flex: none !important;
-  min-height: 44px;
-}
-.ai-start-edit { order: unset !important; }
-
-@media (min-width: 720px) {
-  .editor-appbar-inner {
-    display: flex !important;
-    flex-wrap: nowrap;
-    gap: 10px;
-  }
-  .editor-back { width: auto; min-width: auto; height: auto; padding: 10px 16px; border-radius: 9999px; }
-  .editor-back .btn-label { display: inline; }
-  .editor-meta .editor-title { display: block; }
-  .editor-actions {
-    display: flex !important;
-    width: auto;
-    grid-template-columns: none;
-  }
-  .editor-actions > * { width: auto !important; padding: 10px 16px !important; }
-  .tpl-pick { width: auto !important; min-width: 11rem; }
-  .ai-settings-edit { justify-self: auto; }
-}
 
 /* Logo upload terlihat jelas */
 .logo-box {
