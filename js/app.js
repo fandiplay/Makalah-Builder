@@ -542,13 +542,26 @@ function updateChecklist() {
   const missing = Doc.missing(App.doc);
   const total = 9;
   const done = total - missing.length;
+  const prev = box.querySelector('details');
+  const wasOpen = prev ? prev.open : matchMedia('(min-width:1024px)').matches;
   box.className = 'card checklist';
   box.innerHTML = '';
-  const title = document.createElement('p');
-  title.className = 'checklist-title';
-  title.textContent = missing.length ? 'Kelengkapan: ' + done + '/' + total + ' terisi' : 'Semua bagian wajib sudah terisi';
-  box.appendChild(title);
-  if (!missing.length) return;
+  const label = missing.length ? 'Kelengkapan: ' + done + '/' + total + ' terisi' : 'Semua bagian wajib sudah terisi';
+  if (!missing.length) {
+    const title = document.createElement('p');
+    title.className = 'checklist-title';
+    title.textContent = label;
+    box.appendChild(title);
+    return;
+  }
+  /* Dilipat: di HP daftar 9 item terlalu panjang dan mendorong form ke bawah. */
+  const det = document.createElement('details');
+  det.className = 'checklist-details';
+  det.open = wasOpen;
+  const sum = document.createElement('summary');
+  sum.textContent = label;
+  det.appendChild(sum);
+  box.appendChild(det);
   const ul = document.createElement('ul');
   missing.forEach(m => {
     const li = document.createElement('li');
@@ -556,7 +569,7 @@ function updateChecklist() {
       '<span class="mark no">!</span><span>' + esc(m.label) + '</span></button>';
     ul.appendChild(li);
   });
-  box.appendChild(ul);
+  det.appendChild(ul);
 }
 
 function openTo(sec, field) {
